@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual environments
+.ecomenv/
+
+# macOS
+.DS_Store
+
+# Output files
+output/
+*.csv
+*.json
+
+# IDEs
+.vscode/
+.idea/

@@ -3,21 +3,12 @@ from typing import Dict, List, Optional
 from .config import CONFIG
 from .text_utils import normalize_text
 
-# --- Precompiled helpers ---
 # Normalize separators that often break color phrases (e.g., "bleu-marine", "noir/blanc")
 SEP_NORMALIZE_RE = re.compile(r"[-/]+")
 # Avoid matching numbers embedded inside SKUs/words (require non-alnum boundary)
 NUM_LEFT_BOUND = r"(?:(?<=\b)|(?<=\s)|(?<=^))"
 NUM_RIGHT_BOUND = r"(?=(?:\b|\s|$))"
 
-# DIMENSIONS
-# Examples handled:
-#  - "140x190", "140 x 190", "L 140 x P 190 x H 50 cm"
-#  - "Ø 50 cm", "diametre 50 mm"
-# Hardening rules:
-#  - Single-value matches are accepted ONLY if a label (L/P/H/D/diametre/Ø) OR a unit (mm/cm/m) is present
-#  - Unit must end at a word boundary (avoid "m" bleeding into next word like "memo")
-#  - Do not match numbers embedded in alphanumerics (SKU codes)
 DIM_NUM = r"(?P<val>\d{2,4})"
 DIM_NUM2 = r"(?P<val2>\d{2,4})"
 DIM_NUM3 = r"(?P<val3>\d{1,4})"
@@ -25,7 +16,7 @@ DIM_LABEL = r"(?P<label>[lLhHpPØoO]|diametre|diameter|d)\s*"
 DIM_SEP = r"(?:x|\*|×)"
 DIM_UNIT = r"(?P<unit>mm|cm|m)\b(?![A-Za-z])"
 
-# With label first (e.g., "L 140 x P 190 x H 50 cm")
+# With label first ( "L 140 x P 190 x H 50 cm")
 DIM_WITH_LABEL = (
     rf"{NUM_LEFT_BOUND}(?:{DIM_LABEL})?{DIM_NUM}"
     rf"(?:\s*{DIM_SEP}\s*{DIM_NUM2})?"

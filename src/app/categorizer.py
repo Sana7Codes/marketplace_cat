@@ -1,4 +1,3 @@
-# src/app/categorizer.py
 from dataclasses import dataclass
 from typing import List
 import numpy as np
@@ -8,6 +7,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import Pipeline
 from sklearn.model_selection import StratifiedKFold
 from .text_utils import join_text
+from nltk.corpus import stopwords
 
 @dataclass
 class PredictResult:
@@ -18,18 +18,18 @@ class NatureClassifier:
     def __init__(self, random_state: int = 42) -> None:
         self.pipeline: Pipeline = Pipeline([
             ("tfidf", TfidfVectorizer(
-                ngram_range=(1, 2),
-                min_df=3,
-                max_features=100_000,
-                stop_words=None,       # keep None (no built-in FR list)
-                sublinear_tf=True
+            ngram_range=(1, 2),
+            min_df=3,
+            max_features=10_000,
+            stop_words=stopwords.words('french'),       
+            sublinear_tf=True
             )),
             ("clf", LogisticRegression(
-                max_iter=300,
-                class_weight="balanced",
-                multi_class="multinomial",
-                solver="saga",
-                random_state=random_state
+            max_iter=300,
+            class_weight="balanced",
+            multi_class="multinomial",
+            solver="lbfgs",  
+            random_state=random_state
             ))
         ])
         self.fitted = False
@@ -61,7 +61,7 @@ class NatureClassifier:
         y_max = [float(probs[i, j]) for i, j in enumerate(idx)]
         return PredictResult(y_pred=y_pred, y_prob=y_max)
 
-    # 👇👇 MOVE THIS INSIDE THE CLASS (indentation matters)
+    
     def oof_predict_with_proba(self, df: pd.DataFrame, n_splits: int = 5) -> PredictResult:
         """
         Out-of-fold predictions to avoid data leakage.
@@ -97,15 +97,15 @@ class NatureClassifier:
                 ("tfidf", TfidfVectorizer(
                     ngram_range=(1, 2),
                     min_df=5,
-                    max_features=50_000,
-                    stop_words=None,
+                    max_features=10_000,
+                    stop_words=stopwords.words('french'),
                     sublinear_tf=True
                 )),
                 ("clf", LogisticRegression(
                     max_iter=300,
                     class_weight="balanced",
                     multi_class="multinomial",
-                    solver="saga",
+                    solver="sag",
                     random_state=self.random_state
                 ))
             ])

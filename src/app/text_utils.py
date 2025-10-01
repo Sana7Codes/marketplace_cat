@@ -13,6 +13,6 @@ def normalize_text(text: Optional[str]) -> str:
     return txt
 
 def join_text(parts: Iterable[str]) -> str:
-    # Concatène des bouts de texte en les normalisant pour créer une "vue" texte unique
+
     clean = [normalize_text(p) for p in parts if p is not None and str(p).strip() != ""]
     return " | ".join(clean)
